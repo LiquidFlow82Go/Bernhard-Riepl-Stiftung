@@ -11,6 +11,7 @@ import { Checkbox, PasswortFeld, Textfeld } from "../ui/Feld";
 import { Hinweisbox } from "../ui/Diverses";
 import { supabaseKonfiguriert } from "@/lib/supabase/env";
 import { sicheresZiel } from "@/lib/weiterleitung";
+import { CAPTCHA_WARTEN, useCaptcha } from "./Captcha";
 
 export function AuthRahmen({ titel, einleitung, children, fuss }: { titel: string; einleitung?: ReactNode; children: ReactNode; fuss?: ReactNode }) {
   return (
@@ -66,6 +67,7 @@ export function LoginFormular() {
   const [allg, setAllg] = useState<string | null>(null);
   const [laedt, setLaedt] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const cap = useCaptcha();
 
   async function senden(e: FormEvent) {
     e.preventDefault();
@@ -78,8 +80,14 @@ export function LoginFormular() {
       return;
     }
     setFehler({});
+    if (!cap.bereit) {
+      setAllg(cap.fehler ?? CAPTCHA_WARTEN);
+      requestAnimationFrame(() => ref.current?.focus());
+      return;
+    }
     setLaedt(true);
-    const erg = await anmelden(email, passwort);
+    const erg = await anmelden(email, passwort, cap.token);
+    cap.zuruecksetzen();
     setLaedt(false);
     if (!erg.ok) {
       setAllg(erg.fehler);
@@ -106,6 +114,7 @@ export function LoginFormular() {
         <FehlerZusammenfassung fehler={allg} refEl={ref} />
         <Textfeld id="login-email" label="E-Mail-Adresse" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} fehler={fehler.email} pflicht />
         <PasswortFeld id="login-passwort" label="Passwort" autoComplete="current-password" value={passwort} onChange={(e) => setPasswort(e.target.value)} fehler={fehler.passwort} pflicht />
+        {cap.element}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Button type="submit" gross disabled={laedt}>{laedt ? "Anmeldung läuft …" : "Anmelden"}</Button>
           <Link href="/passwort-vergessen" className="underline underline-offset-4 text-neutral-800">Passwort vergessen?</Link>
@@ -124,6 +133,7 @@ export function RegistrierenFormular() {
   const [laedt, setLaedt] = useState(false);
   const [bestaetigen, setBestaetigen] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const cap = useCaptcha();
   const set = (k: keyof typeof w) => (e: { target: { value: string } }) => setW({ ...w, [k]: e.target.value });
 
   async function senden(e: FormEvent) {
@@ -137,8 +147,14 @@ export function RegistrierenFormular() {
       return;
     }
     setFehler({});
+    if (!cap.bereit) {
+      setAllg(cap.fehler ?? CAPTCHA_WARTEN);
+      requestAnimationFrame(() => ref.current?.focus());
+      return;
+    }
     setLaedt(true);
-    const erg = await registrieren(w);
+    const erg = await registrieren(w, cap.token);
+    cap.zuruecksetzen();
     setLaedt(false);
     if (!erg.ok) {
       setAllg(erg.fehler);
@@ -181,6 +197,7 @@ export function RegistrierenFormular() {
         </Link>{" "}
         gelesen.
       </Checkbox>
+      {cap.element}
       <div>
         <Button type="submit" gross disabled={laedt}>{laedt ? "Konto wird angelegt …" : "Konto anlegen"}</Button>
       </div>
@@ -193,6 +210,7 @@ export function PasswortVergessenFormular() {
   const [fehler, setFehler] = useState<string | undefined>();
   const [gesendet, setGesendet] = useState(false);
   const [laedt, setLaedt] = useState(false);
+  const cap = useCaptcha();
 
   async function senden(e: FormEvent) {
     e.preventDefault();
@@ -203,8 +221,13 @@ export function PasswortVergessenFormular() {
       return;
     }
     setFehler(undefined);
+    if (!cap.bereit) {
+      setFehler(cap.fehler ?? CAPTCHA_WARTEN);
+      return;
+    }
     setLaedt(true);
-    const erg = await passwortZuruecksetzen(email);
+    const erg = await passwortZuruecksetzen(email, cap.token);
+    cap.zuruecksetzen();
     setLaedt(false);
     if (!erg.ok) {
       setFehler(erg.fehler);
@@ -225,6 +248,7 @@ export function PasswortVergessenFormular() {
       </div>
       <form noValidate onSubmit={senden} className="grid gap-6">
         <Textfeld id="pw-email" label="E-Mail-Adresse" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} fehler={fehler} pflicht />
+        {cap.element}
         <div>
           <Button type="submit" gross disabled={laedt}>{laedt ? "Wird gesendet …" : "Link anfordern"}</Button>
         </div>

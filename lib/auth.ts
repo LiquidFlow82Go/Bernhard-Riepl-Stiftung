@@ -25,6 +25,8 @@ export function authFehlerText(e: AuthError | Error | null | undefined): string 
   if (code === "same_password") return "Das neue Passwort muss sich vom bisherigen unterscheiden.";
   if (code === "over_email_send_rate_limit" || /rate limit/i.test(msg))
     return "Es wurden gerade zu viele E-Mails angefordert. Bitte versuchen Sie es in einigen Minuten erneut.";
+  if (code === "captcha_failed" || /captcha/i.test(msg))
+    return "Die Sicherheitsprüfung (CAPTCHA) ist fehlgeschlagen oder abgelaufen. Bitte versuchen Sie es erneut.";
   if (/fetch|network/i.test(msg)) return "Keine Verbindung zum Server. Bitte prüfen Sie Ihre Internetverbindung.";
   return "Das hat leider nicht geklappt. Bitte versuchen Sie es erneut.";
 }
@@ -41,9 +43,12 @@ export async function aktuellerBenutzer(): Promise<Benutzer | null> {
   return { id: p.id, email: p.email, name: p.name, institution: p.institution || undefined, rolle: p.rolle, kuerzel: p.kuerzel || undefined };
 }
 
-export async function anmelden(email: string, passwort: string): Promise<AuthErgebnis> {
+/** captchaToken: Ergebnis von Cloudflare Turnstile (leer, solange CAPTCHA nicht eingerichtet ist). */
+const captcha = (t?: string) => (t ? { captchaToken: t } : {});
+
+export async function anmelden(email: string, passwort: string, captchaToken?: string): Promise<AuthErgebnis> {
   try {
-    const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password: passwort });
+    const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password: passwort, options: captcha(captchaToken) });
     if (error) return { ok: false, fehler: authFehlerText(error) };
     const b = await aktuellerBenutzer();
     if (!b) return { ok: false, fehler: "Ihr Profil konnte nicht geladen werden. Bitte wenden Sie sich an die Stiftung." };
@@ -66,7 +71,7 @@ export async function registrieren(d: {
   institution: string;
   email: string;
   passwort: string;
-}): Promise<RegistrierErgebnis> {
+}, captchaToken?: string): Promise<RegistrierErgebnis> {
   try {
     const { data, error } = await supabase().auth.signUp({
       email: d.email.trim(),
@@ -74,6 +79,7 @@ export async function registrieren(d: {
       options: {
         data: { name: d.name.trim(), institution: d.institution.trim() },
         emailRedirectTo: ruecksprung("/konto"),
+        ...captcha(captchaToken),
       },
     });
     if (error) return { ok: false, fehler: authFehlerText(error) };
@@ -87,11 +93,11 @@ export async function registrieren(d: {
   }
 }
 
-export async function passwortZuruecksetzen(email: string): Promise<{ ok: true } | { ok: false; fehler: string }> {
+export async function passwortZuruecksetzen(email: string, captchaToken?: string): Promise<{ ok: true } | { ok: false; fehler: string }> {
   try {
-    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: ruecksprung("/passwort-neu") });
+    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: ruecksprung("/passwort-neu"), ...captcha(captchaToken) });
     // Nur echte Störungen melden; ob das Konto existiert, bleibt aus Datenschutzgründen offen.
-    if (error && (error.code === "over_email_send_rate_limit" || /rate limit|fetch|network/i.test(error.message)))
+    if (error && (error.code === "over_email_send_rate_limit" || error.code === "captcha_failed" || /rate limit|captcha|fetch|network/i.test(error.message)))
       return { ok: false, fehler: authFehlerText(error) };
     return { ok: true };
   } catch (e) {

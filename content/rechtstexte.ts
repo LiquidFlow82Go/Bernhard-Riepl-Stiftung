@@ -102,6 +102,7 @@ export const DATENSCHUTZ: Rechtstext = {
       absaetze: [
         "Für die Antragstellung legen Sie ein Benutzerkonto an. Dabei verarbeiten wir Name, Institution, E-Mail-Adresse und ein verschlüsselt gespeichertes Passwort zur Durchführung vorvertraglicher Maßnahmen (Art. 6 Abs. 1 lit. b DS-GVO).",
         "Anmeldung, Datenbank und Dokumentenspeicher werden von Supabase Inc. betrieben; die Daten liegen in einem Rechenzentrum in Frankfurt am Main (EU). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung. [Bitte vor Livegang prüfen.]",
+        "Schutz vor Missbrauch: Bei Anmeldung, Registrierung und „Passwort vergessen“ setzen wir Cloudflare Turnstile der Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA, ein. Turnstile prüft anhand technischer Merkmale der Verbindung und des Browsers (u. a. IP-Adresse, Browser- und Geräteinformationen), ob die Anfrage von einem Menschen stammt, und gibt dafür ein Prüfergebnis an uns weiter. Turnstile setzt nach Angaben von Cloudflare keine Cookies zu Werbe- oder Analysezwecken. Rechtsgrundlage ist unser berechtigtes Interesse am Schutz der Konten und der Webseite vor automatisierten Angriffen (Art. 6 Abs. 1 lit. f DS-GVO). Eine Übermittlung in die USA ist möglich; sie erfolgt auf Grundlage des EU-U.S. Data Privacy Framework bzw. von Standardvertragsklauseln. Weitere Informationen: https://www.cloudflare.com/privacypolicy/ [Bitte vor Livegang prüfen.]",
       ],
     },
     {
