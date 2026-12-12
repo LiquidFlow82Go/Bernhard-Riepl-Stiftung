@@ -237,6 +237,18 @@ delete from auth.mfa_factors
 
 Vorher kurz sicherstellen (z. B. per Telefon), dass die Anfrage wirklich von der Person kommt. Verliert der einzige Admin sein Gerät, geht nur der SQL-Weg über den Supabase-Zugang – deshalb den Supabase-Zugang selbst ebenfalls mit Zwei-Faktor und hinterlegtem Wiederherstellungscode sichern.
 
+## CAPTCHA (Cloudflare Turnstile)
+
+Schützt Anmeldung, Registrierung und „Passwort vergessen“ vor automatisierten Anfragen. Meist unsichtbar; nur bei Verdacht erscheint ein Kästchen.
+
+**Reihenfolge einhalten** – sonst kann sich niemand mehr anmelden:
+1. Cloudflare-Konto anlegen → **Turnstile → Add widget**: Name „Bernhard Riepl Stiftung“, Hostnamen `bernhard-riepl-stiftung.de` (gilt auch für `www`) und `brstiftung.vercel.app`, Modus **Managed**. Site Key und Secret Key notieren.
+2. Vercel → Environment Variables (Production): `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = Site Key. Neu deployen.
+3. Auf der Live-Seite prüfen, dass Anmeldung, Registrierung und „Passwort vergessen“ funktionieren.
+4. Erst dann Supabase → **Authentication → Attack Protection** → „Enable Captcha protection“, Anbieter **Turnstile**, **Secret Key** eintragen, speichern.
+
+Ohne `NEXT_PUBLIC_TURNSTILE_SITE_KEY` lädt die Seite kein CAPTCHA (lokal, Vorschau). Ist CAPTCHA in Supabase eingeschaltet, funktioniert die Anmeldung deshalb nur auf den in Turnstile eingetragenen Hostnamen – auf Vorschau-Deployments nicht.
+
 ## Go-live-Checkliste
 
 Erst abhaken, wenn die Seite unter der eigenen Domain öffentlich gehen soll.

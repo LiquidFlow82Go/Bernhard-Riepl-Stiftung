@@ -15,17 +15,19 @@ const SUPABASE_WS = SUPABASE.replace(/^http/, "ws");
 // Vercel blendet auf Vorschau-Deployments eine Kommentar-Leiste ein (vercel.live).
 const VORSCHAU = process.env.VERCEL_ENV === "preview";
 const VERCEL_LIVE = VORSCHAU ? " https://vercel.live https://*.vercel.live" : "";
+// Cloudflare Turnstile (CAPTCHA bei Anmeldung, Registrierung, Passwort vergessen – Befund B8)
+const TURNSTILE = " https://challenges.cloudflare.com";
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${VERCEL_LIVE}`,
+  `script-src 'self' 'unsafe-inline'${TURNSTILE}${VERCEL_LIVE}`,
   `style-src 'self' 'unsafe-inline'${VERCEL_LIVE}`,
   `img-src 'self' data: blob:${SUPABASE ? " " + SUPABASE : ""}${VERCEL_LIVE}`,
   `font-src 'self' data:${VERCEL_LIVE}`,
-  `connect-src 'self'${SUPABASE ? ` ${SUPABASE} ${SUPABASE_WS}` : ""}${VERCEL_LIVE}${VORSCHAU ? " wss://*.pusher.com" : ""}`,
+  `connect-src 'self'${SUPABASE ? ` ${SUPABASE} ${SUPABASE_WS}` : ""}${TURNSTILE}${VERCEL_LIVE}${VORSCHAU ? " wss://*.pusher.com" : ""}`,
   "media-src 'self' blob:",
   "object-src 'self' blob:",
-  `frame-src 'self' blob:${VERCEL_LIVE}`,
+  `frame-src 'self' blob:${TURNSTILE}${VERCEL_LIVE}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "base-uri 'self'",
