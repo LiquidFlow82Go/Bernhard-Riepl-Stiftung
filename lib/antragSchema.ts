@@ -133,12 +133,21 @@ export const loginSchema = z.object({
   passwort: z.string().min(1, "Bitte geben Sie Ihr Passwort ein."),
 });
 
+/**
+ * Passwortregeln wie in Supabase Auth eingestellt (Sicherheitskonzept B10):
+ * mindestens 10 Zeichen, mindestens ein Buchstabe (A–Z, a–z) und eine Ziffer.
+ */
+const neuesPasswort = z
+  .string()
+  .min(10, "Das Passwort muss mindestens 10 Zeichen lang sein.")
+  .refine((p) => /[A-Za-z]/.test(p) && /[0-9]/.test(p), "Das Passwort muss mindestens einen Buchstaben und eine Ziffer enthalten.");
+
 export const registrierenSchema = z
   .object({
     name: z.string().trim().min(1, "Bitte geben Sie Ihren Namen an."),
     institution: z.string().trim().min(1, "Bitte geben Sie den Namen Ihrer Institution an."),
     email: z.string().trim().min(1, "Bitte geben Sie Ihre E-Mail-Adresse an.").email("Bitte geben Sie eine gültige E-Mail-Adresse an."),
-    passwort: z.string().min(10, "Das Passwort muss mindestens 10 Zeichen lang sein."),
+    passwort: neuesPasswort,
     passwort2: z.string().min(1, "Bitte wiederholen Sie das Passwort."),
     datenschutz: z.literal(true, { error: "Bitte bestätigen Sie den Datenschutzhinweis." }),
   })
@@ -146,7 +155,7 @@ export const registrierenSchema = z
 
 export const passwortNeuSchema = z
   .object({
-    passwort: z.string().min(10, "Das Passwort muss mindestens 10 Zeichen lang sein."),
+    passwort: neuesPasswort,
     passwort2: z.string().min(1, "Bitte wiederholen Sie das Passwort."),
   })
   .refine((d) => d.passwort === d.passwort2, { path: ["passwort2"], message: "Die Passwörter stimmen nicht überein." });

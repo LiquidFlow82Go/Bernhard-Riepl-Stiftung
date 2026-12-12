@@ -188,7 +188,7 @@ export function RegistrierenFormular() {
       <Textfeld id="reg-name" label="Ihr Name" autoComplete="name" value={w.name} onChange={set("name")} fehler={fehler.name} pflicht />
       <Textfeld id="reg-institution" label="Name der Institution" hinweis="z. B. Musikverein Miesbach e. V. oder Pfarrei St. Franziskus" autoComplete="organization" value={w.institution} onChange={set("institution")} fehler={fehler.institution} pflicht />
       <Textfeld id="reg-email" label="E-Mail-Adresse" type="email" autoComplete="email" value={w.email} onChange={set("email")} fehler={fehler.email} pflicht />
-      <PasswortFeld id="reg-passwort" label="Passwort" hinweis="Mindestens 10 Zeichen" autoComplete="new-password" value={w.passwort} onChange={set("passwort")} fehler={fehler.passwort} pflicht />
+      <PasswortFeld id="reg-passwort" label="Passwort" hinweis="Mindestens 10 Zeichen, mit Buchstaben und Ziffern" autoComplete="new-password" value={w.passwort} onChange={set("passwort")} fehler={fehler.passwort} pflicht />
       <PasswortFeld id="reg-passwort2" label="Passwort wiederholen" autoComplete="new-password" value={w.passwort2} onChange={set("passwort2")} fehler={fehler.passwort2} pflicht />
       <Checkbox id="reg-datenschutz" checked={w.datenschutz} onChange={(v) => setW({ ...w, datenschutz: v })} fehler={fehler.datenschutz} pflicht>
         Ich habe die{" "}
@@ -291,7 +291,7 @@ export function PasswortNeuFormular() {
   return (
     <form noValidate onSubmit={senden} className="grid gap-6">
       <FehlerZusammenfassung fehler={allg} refEl={ref} />
-      <PasswortFeld id="neu-passwort" label="Neues Passwort" hinweis="Mindestens 10 Zeichen" autoComplete="new-password" value={w.passwort} onChange={(e) => setW({ ...w, passwort: e.target.value })} fehler={fehler.passwort} pflicht />
+      <PasswortFeld id="neu-passwort" label="Neues Passwort" hinweis="Mindestens 10 Zeichen, mit Buchstaben und Ziffern" autoComplete="new-password" value={w.passwort} onChange={(e) => setW({ ...w, passwort: e.target.value })} fehler={fehler.passwort} pflicht />
       <PasswortFeld id="neu-passwort2" label="Neues Passwort wiederholen" autoComplete="new-password" value={w.passwort2} onChange={(e) => setW({ ...w, passwort2: e.target.value })} fehler={fehler.passwort2} pflicht />
       <div>
         <Button type="submit" gross disabled={laedt}>{laedt ? "Wird gespeichert …" : "Passwort speichern"}</Button>
