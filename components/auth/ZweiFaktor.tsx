@@ -4,14 +4,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { abmelden } from "@/lib/auth";
 import { pruefeCode, starteEinrichtung, zweiFaktorStatus, type Einrichtung } from "@/lib/zweiFaktor";
+import { sicheresZiel } from "@/lib/weiterleitung";
 import { Button } from "../ui/Button";
 import { Textfeld } from "../ui/Feld";
 import { Hinweisbox } from "../ui/Diverses";
 
 /** Nur bekannte interne Ziele nach der Code-Eingabe. */
 function ziel(weiter: string | null): string {
-  if (weiter && /^\/(stiftungsvorstand|passwort-neu)(\/[\w\-/?=&%.]*)?$/.test(weiter) && !weiter.includes("\\")) return weiter;
-  return "/stiftungsvorstand";
+  const z = sicheresZiel(weiter, "/stiftungsvorstand");
+  return z.startsWith("/stiftungsvorstand") || z === "/passwort-neu" ? z : "/stiftungsvorstand";
 }
 
 type Phase = { art: "laedt" } | { art: "code"; faktorId: string } | { art: "einrichten"; e: Einrichtung | null } | { art: "fehler"; text: string };

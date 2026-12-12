@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import { sicheresZiel } from "@/lib/weiterleitung";
 
 /**
  * Rücksprung aus den E-Mails von Supabase Auth (Konto bestätigen, Passwort zurücksetzen).
@@ -10,8 +11,7 @@ import { supabaseServer } from "@/lib/supabase/server";
  */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
-  const weiterRoh = url.searchParams.get("weiter") ?? "/konto";
-  const weiter = weiterRoh.startsWith("/") && !weiterRoh.startsWith("//") ? weiterRoh : "/konto";
+  const weiter = sicheresZiel(url.searchParams.get("weiter"), "/konto");
   const tokenHash = url.searchParams.get("token_hash");
   const typ = url.searchParams.get("type") as EmailOtpType | null;
   const code = url.searchParams.get("code");
