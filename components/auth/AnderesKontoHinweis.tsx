@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { sicheresZiel } from "@/lib/weiterleitung";
 import { useState } from "react";
 import { abmelden } from "@/lib/auth";
 import { Button } from "../ui/Button";
@@ -15,13 +16,13 @@ export function AnderesKontoHinweis({ fuer }: { fuer: "stiftungsrat" | "antragst
   const params = useSearchParams();
   const router = useRouter();
   const [laedt, setLaedt] = useState(false);
-  const weiter = params.get("weiter");
-  if (params.get("hinweis") !== "anderes-konto" || !weiter?.startsWith("/") || weiter.startsWith("//")) return null;
+  const weiter = sicheresZiel(params.get("weiter"), "");
+  if (params.get("hinweis") !== "anderes-konto" || !weiter) return null;
 
   async function wechseln() {
     setLaedt(true);
     await abmelden();
-    router.push(`/login?weiter=${encodeURIComponent(weiter!)}`);
+    router.push(`/login?weiter=${encodeURIComponent(weiter)}`);
     router.refresh();
   }
 

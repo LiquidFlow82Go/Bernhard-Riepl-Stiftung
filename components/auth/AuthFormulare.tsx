@@ -10,6 +10,7 @@ import { Button } from "../ui/Button";
 import { Checkbox, PasswortFeld, Textfeld } from "../ui/Feld";
 import { Hinweisbox } from "../ui/Diverses";
 import { supabaseKonfiguriert } from "@/lib/supabase/env";
+import { sicheresZiel } from "@/lib/weiterleitung";
 
 export function AuthRahmen({ titel, einleitung, children, fuss }: { titel: string; einleitung?: ReactNode; children: ReactNode; fuss?: ReactNode }) {
   return (
@@ -43,8 +44,9 @@ function FehlerZusammenfassung({ fehler, refEl }: { fehler: string | null; refEl
   );
 }
 
-function zielNachLogin(rolle: Rolle, weiter: string | null) {
-  if (weiter && weiter.startsWith("/") && !weiter.startsWith("//")) {
+function zielNachLogin(rolle: Rolle, weiterRoh: string | null) {
+  const weiter = sicheresZiel(weiterRoh, "");
+  if (weiter) {
     if (istRat(rolle) && !weiter.startsWith("/stiftungsvorstand")) return "/stiftungsvorstand";
     if (rolle === "stiftungsrat" && weiter.startsWith("/stiftungsvorstand/antragsteller")) return "/stiftungsvorstand";
     if (rolle === "antragsteller" && weiter.startsWith("/stiftungsvorstand")) return "/konto";

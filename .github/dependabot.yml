@@ -1,0 +1,19 @@
+# Automatische Pull Requests für Updates der Abhängigkeiten (Sicherheitskonzept B6).
+# Sicherheitsupdates kommen sofort, übrige Updates gebündelt einmal im Monat.
+# Nichts wird automatisch gemergt – jeder Pull Request wird geprüft.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      kleine-updates:
+        update-types: [minor, patch]
+    ignore:
+      # Große Versionssprünge nur bewusst und mit eigenem Test
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "Abhängigkeiten"
