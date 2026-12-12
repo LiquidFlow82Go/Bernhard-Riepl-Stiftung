@@ -84,7 +84,9 @@ export function LoginFormular() {
       requestAnimationFrame(() => ref.current?.focus());
       return;
     }
-    router.push(zielNachLogin(erg.benutzer.rolle, weiter));
+    const z = zielNachLogin(erg.benutzer.rolle, weiter);
+    // Stiftungsvorstand und Admin: zuerst der Code aus der Authenticator-App
+    router.push(istRat(erg.benutzer.rolle) ? `/zwei-faktor?weiter=${encodeURIComponent(z)}` : z);
     router.refresh();
   }
 

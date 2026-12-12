@@ -53,8 +53,9 @@ Einmalig im Supabase-Dashboard des Projekts „B.R. Stiftung“:
 |---|---|
 | Datenbank (RLS) | Antragsteller lesen nur eigene Anträge, Dokumente und Absagen. Der Stiftungsvorstand liest alle Anträge und darf nur Status und bewilligten Betrag ändern. Nicht angemeldete Besucher haben keinen Zugriff. |
 | Funktionen | `antrag_einreichen()` prüft Pflichtangaben und vergibt die Nummer `JJJJ-NNN` ohne Doppelvergabe. `antrag_ablehnen()` steht nur dem Stiftungsvorstand zur Verfügung. |
-| Speicher | Privater Bucket `antragsdokumente` (PDF, JPG, PNG, max. 10 MB). Hochladen nur in eigene, neu eingegangene Anträge. Lesen nur über signierte Links, die 2 Minuten gültig sind. |
-| Server | `middleware.ts` leitet nicht angemeldete Besucher zur Anmeldung und trennt die Bereiche `/konto` und `/stiftungsvorstand` nach Rolle. |
+| Speicher | Privater Bucket `antragsdokumente` (PDF, JPG, PNG, max. 10 MB). Hochladen nur in eigene, neu eingegangene Anträge. Lesen nur angemeldet; die Datei wird im Browser lokal geöffnet. |
+| Server | `middleware.ts` leitet nicht angemeldete Besucher zur Anmeldung, trennt die Bereiche `/konto` und `/stiftungsvorstand` nach Rolle und verlangt für den Stiftungsvorstand die Zwei-Faktor-Anmeldung. |
+| Zwei-Faktor | Stiftungsvorstand und Admin brauchen zusätzlich einen Code aus einer Authenticator-App – in Middleware, Server-Routen und Datenbank (`ist_stiftungsrat()` prüft `aal2`). Siehe [Zwei-Faktor-Anmeldung](#zwei-faktor-anmeldung-stiftungsvorstand). |
 | Oberfläche | `RoleGuard` zeigt zusätzlich passende Hinweise. |
 
 ## Phase 4 einrichten (E-Mail-Versand)
@@ -211,6 +212,30 @@ update public.profiles set name = 'Dr. Maria Huber' where email = 'name@beispiel
 ```
 
 Die Änderung erscheint nach dem nächsten Neuladen der Seite.
+
+## Zwei-Faktor-Anmeldung (Stiftungsvorstand)
+
+Stiftungsvorstand und Admin melden sich mit E-Mail, Passwort **und** einem 6-stelligen Code aus einer Authenticator-App an (Google Authenticator, Microsoft Authenticator, Passwörter-App auf dem iPhone o. Ä.). Antragsteller brauchen keinen Code.
+
+**Einrichten:** Beim ersten Login nach der Umstellung zeigt die Seite `/zwei-faktor` einen QR-Code. In der App scannen, Code eingeben – fertig. Danach fragt die Seite bei jeder Anmeldung nach dem Code. Ein Gerät je Konto.
+
+**Einmalig nach dem Deployment:** Migration `20261212120000_zwei_faktor.sql` im SQL Editor ausführen – **erst nach** dem Deployment, sonst sehen Vorstandskonten bis dahin keine Daten. Ab dann verlangt auch die Datenbank selbst den Code.
+
+### Zwei-Faktor: Notfall (Gerät verloren oder gewechselt)
+
+Der Admin setzt die Zwei-Faktor-Anmeldung des Kontos zurück; beim nächsten Login richtet die Person sie neu ein.
+
+1. Supabase → **Authentication → Users** → Konto auswählen.
+2. Im Abschnitt zu den MFA-Faktoren den Faktor löschen.
+
+Alternativ im SQL Editor (E-Mail-Adresse anpassen):
+
+```sql
+delete from auth.mfa_factors
+ where user_id = (select id from auth.users where email = 'name@beispiel.de');
+```
+
+Vorher kurz sicherstellen (z. B. per Telefon), dass die Anfrage wirklich von der Person kommt. Verliert der einzige Admin sein Gerät, geht nur der SQL-Weg über den Supabase-Zugang – deshalb den Supabase-Zugang selbst ebenfalls mit Zwei-Faktor und hinterlegtem Wiederherstellungscode sichern.
 
 ## Go-live-Checkliste
 

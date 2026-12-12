@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabaseKonfiguriert } from "@/lib/supabase/env";
 
-const GESCHUETZT = ["/konto", "/antrag", "/stiftungsvorstand", "/passwort-neu"];
+const GESCHUETZT = ["/konto", "/antrag", "/stiftungsvorstand", "/passwort-neu", "/zwei-faktor"];
 
 /**
  * Erneuert die Supabase-Sitzung bei jeder Anfrage und schützt die
@@ -41,9 +41,31 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(ziel);
   }
 
+  const { data: profil } = await supabase.from("profiles").select("rolle").eq("id", user.id).single();
+  const rat = profil?.rolle === "stiftungsrat" || profil?.rolle === "admin";
+
+  // Zwei-Faktor-Anmeldung für Stiftungsvorstand und Admin (Sicherheitskonzept B3).
+  // Die Datenbank verlangt sie zusätzlich selbst (ist_stiftungsrat() prüft aal2).
+  if (rat) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const mitCode = aal?.currentLevel === "aal2";
+    const faktorVorhanden = aal?.nextLevel === "aal2";
+    if (pfad === "/zwei-faktor") {
+      if (mitCode) return NextResponse.redirect(new URL("/stiftungsvorstand", request.url));
+      return antwort;
+    }
+    // Passwort neu setzen: mit eingerichtetem Faktor erst den Code verlangen
+    const brauchtCode = pfad.startsWith("/stiftungsvorstand") || (pfad === "/passwort-neu" && faktorVorhanden);
+    if (brauchtCode && !mitCode) {
+      const ziel = new URL("/zwei-faktor", request.url);
+      ziel.searchParams.set("weiter", pfad);
+      return NextResponse.redirect(ziel);
+    }
+  } else if (pfad === "/zwei-faktor") {
+    return NextResponse.redirect(new URL("/konto", request.url));
+  }
+
   if (pfad.startsWith("/stiftungsvorstand") || pfad.startsWith("/konto") || pfad.startsWith("/antrag")) {
-    const { data: profil } = await supabase.from("profiles").select("rolle").eq("id", user.id).single();
-    const rat = profil?.rolle === "stiftungsrat" || profil?.rolle === "admin";
     // Lesende Antragsteller-Ansicht nur für Admins
     if (pfad.startsWith("/stiftungsvorstand/antragsteller") && profil?.rolle !== "admin") {
       return NextResponse.redirect(new URL("/stiftungsvorstand", request.url));
@@ -70,5 +92,5 @@ export async function middleware(request: NextRequest) {
 
 // Nur Memberbereiche – öffentliche Seiten bleiben ohne Zusatzanfrage schnell.
 export const config = {
-  matcher: ["/konto/:path*", "/antrag/:path*", "/stiftungsvorstand/:path*", "/passwort-neu"],
+  matcher: ["/konto/:path*", "/antrag/:path*", "/stiftungsvorstand/:path*", "/passwort-neu", "/zwei-faktor"],
 };
