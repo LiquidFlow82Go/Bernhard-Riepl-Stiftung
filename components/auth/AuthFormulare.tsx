@@ -166,7 +166,7 @@ export function RegistrierenFormular() {
     <form noValidate onSubmit={senden} className="grid gap-6">
       <FehlerZusammenfassung fehler={allg} refEl={ref} />
       <Textfeld id="reg-name" label="Ihr Name" autoComplete="name" value={w.name} onChange={set("name")} fehler={fehler.name} pflicht />
-      <Textfeld id="reg-institution" label="Institution" hinweis="Verein, Kirchengemeinde, gGmbH oder Stiftung" autoComplete="organization" value={w.institution} onChange={set("institution")} fehler={fehler.institution} pflicht />
+      <Textfeld id="reg-institution" label="Name der Institution" hinweis="z. B. Musikverein Miesbach e. V. oder Pfarrei St. Franziskus" autoComplete="organization" value={w.institution} onChange={set("institution")} fehler={fehler.institution} pflicht />
       <Textfeld id="reg-email" label="E-Mail-Adresse" type="email" autoComplete="email" value={w.email} onChange={set("email")} fehler={fehler.email} pflicht />
       <PasswortFeld id="reg-passwort" label="Passwort" hinweis="Mindestens 10 Zeichen" autoComplete="new-password" value={w.passwort} onChange={set("passwort")} fehler={fehler.passwort} pflicht />
       <PasswortFeld id="reg-passwort2" label="Passwort wiederholen" autoComplete="new-password" value={w.passwort2} onChange={set("passwort2")} fehler={fehler.passwort2} pflicht />
