@@ -4,7 +4,11 @@ import { supabaseAdmin } from "../supabase/admin";
 import { supabaseServer } from "../supabase/server";
 import type { AntragStatus, Rolle } from "../types";
 
-/** Angemeldeter Benutzer mit Rolle – geprüft über die Supabase-Sitzung (Cookies). */
+/**
+ * Angemeldeter Benutzer mit Rolle – geprüft über die Supabase-Sitzung (Cookies).
+ * Stiftungsvorstand und Admin gelten nur mit Zwei-Faktor-Sitzung (aal2) als
+ * angemeldet; ohne Code liefert die Funktion null (→ 401).
+ */
 export async function sitzung(): Promise<{ id: string; rolle: Rolle } | null> {
   const sb = await supabaseServer();
   const {
@@ -13,7 +17,12 @@ export async function sitzung(): Promise<{ id: string; rolle: Rolle } | null> {
   if (!user) return null;
   const { data } = await supabaseAdmin().from("profiles").select("rolle").eq("id", user.id).single();
   if (!data) return null;
-  return { id: user.id, rolle: data.rolle as Rolle };
+  const rolle = data.rolle as Rolle;
+  if (istRatRolle(rolle)) {
+    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.currentLevel !== "aal2") return null;
+  }
+  return { id: user.id, rolle };
 }
 
 /** Stiftungsvorstand-Rechte (Vorstandsmitglied oder Admin). */
