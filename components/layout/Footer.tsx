@@ -64,7 +64,20 @@ export function Footer() {
           </nav>
         </div>
         <hr className="border-0 h-px bg-neutral-700 mt-14 mb-6" />
-        <p className="text-sm">© {new Date().getFullYear()} Bernhard Riepl Stiftung · Miesbach</p>
+        <div className="flex flex-col sm:flex-row sm:justify-between gap-2 text-sm">
+          <p>© {new Date().getFullYear()} Bernhard Riepl Stiftung · Miesbach</p>
+          <p>
+            Gestaltung und Umsetzung:{" "}
+            <a
+              href="https://eigenart-digital.com/"
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-4 decoration-1 hover:text-neutral-100 hover:decoration-2"
+            >
+              EIGENART-DIGITAL<span className="sr-only"> (öffnet in neuem Tab)</span>
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
