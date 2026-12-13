@@ -121,6 +121,9 @@ export interface Dokument {
   speicherpfad?: string;
   /** Nach dem Einreichen nachgereicht (setzt die Datenbank) */
   nachgereicht?: boolean;
+  /** Sicherheitsprüfung auf dem Server (Sicherheitskonzept B11) */
+  pruefung?: "offen" | "geprueft";
+  pruefHinweis?: string | null;
 }
 
 export type AntragStatus = "eingegangen" | "in_pruefung" | "bewilligt" | "abgelehnt";

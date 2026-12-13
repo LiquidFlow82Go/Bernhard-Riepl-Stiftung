@@ -365,8 +365,15 @@ function Erfolg({ antrag, fehlgeschlagen, mail }: { antrag: Antrag; fehlgeschlag
       </p>
       {fehlgeschlagen.length > 0 && (
         <div role="alert" className="mt-6 border-l-4 border-herbstgold bg-[#e0a21a29] px-5 py-4 text-neutral-800">
-          Folgende Dateien konnten nicht hochgeladen werden: {fehlgeschlagen.join(", ")}. Ihr Antrag ist trotzdem eingegangen.
-          Bitte senden Sie die fehlenden Unterlagen unter Angabe der Antragsnummer an die Stiftung.
+          <p>Folgende Dateien wurden nicht übernommen:</p>
+          <ul className="mt-2 list-disc pl-5 grid gap-1">
+            {fehlgeschlagen.map((f, i) => (
+              <li key={i}>{f}</li>
+            ))}
+          </ul>
+          <p className="mt-2">
+            Ihr Antrag ist trotzdem eingegangen. Sie können die fehlenden Unterlagen in Ihrem Konto beim Antrag über „Unterlagen nachreichen“ hochladen.
+          </p>
         </div>
       )}
       <div className="mt-10 flex flex-wrap gap-4">

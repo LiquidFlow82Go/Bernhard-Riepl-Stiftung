@@ -249,6 +249,21 @@ Schützt Anmeldung, Registrierung und „Passwort vergessen“ vor automatisiert
 
 Ohne `NEXT_PUBLIC_TURNSTILE_SITE_KEY` lädt die Seite kein CAPTCHA (lokal, Vorschau). Ist CAPTCHA in Supabase eingeschaltet, funktioniert die Anmeldung deshalb nur auf den in Turnstile eingetragenen Hostnamen – auf Vorschau-Deployments nicht.
 
+## Prüfung hochgeladener Dateien
+
+Jede hochgeladene Datei wird direkt danach auf dem eigenen Server geprüft (`/api/dokumente/<id>/pruefen`, Logik in `lib/server/dateipruefung.ts`). Es werden keine Dateien an Dritte geschickt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Echter Dateityp (Dateikennung, nicht die Angabe des Browsers) | Umbenannte Programme o. Ä. werden abgelehnt |
+| PDF mit JavaScript, Programmstart, Formular-Versand, eingebetteten Dateien oder Multimedia – auch komprimiert oder verschleiert | Abgelehnt mit Hinweis, das Dokument neu als PDF zu speichern oder einzuscannen |
+| Verschlüsselte PDF | Angenommen, mit Hinweis „Inhalt nur eingeschränkt prüfbar“ |
+| JPG und PNG | Neu gespeichert – entfernt versteckte Daten und Metadaten wie GPS-Standort |
+
+Abgelehnte Dateien löscht der Server samt Eintrag; die Person sieht den Grund. Der Vorstand sieht bei jedem Dokument „✓ geprüft“ oder „noch nicht geprüft“. Ältere, noch ungeprüfte Dateien werden automatisch geprüft, sobald der Vorstand den Antrag bzw. die Initiative öffnet.
+
+**Kein Virenscanner:** Ein präpariertes PDF ohne aktive Inhalte kann die Prüfung bestehen. Dokumente deshalb mit „Ansehen“ im Browser öffnen – der PDF-Viewer des Browsers ist abgeschottet und sicherer als Adobe Acrobat.
+
 ## Go-live-Checkliste
 
 Erst abhaken, wenn die Seite unter der eigenen Domain öffentlich gehen soll.

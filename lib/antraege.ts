@@ -2,6 +2,7 @@
  * Datenzugriff auf Anträge über Supabase. Welche Zeilen sichtbar sind,
  * entscheidet Row Level Security in der Datenbank (siehe supabase/migrations).
  */
+import { lassePruefen, pruefeDateiVollstaendig } from "./dateipruefung";
 import { betrag } from "./betrag";
 import { DOKUMENTE_BUCKET } from "./supabase/env";
 import { supabase } from "./supabase/client";
@@ -37,6 +38,8 @@ interface DokumentZeile {
   speicherpfad: string;
   hochgeladen_am: string;
   nachgereicht?: boolean;
+  pruefung?: "offen" | "geprueft";
+  pruef_hinweis?: string | null;
 }
 
 interface AbsageZeile {
@@ -88,6 +91,8 @@ function zuDokument(z: DokumentZeile): Dokument {
     hochgeladenAm: z.hochgeladen_am,
     speicherpfad: z.speicherpfad,
     nachgereicht: Boolean(z.nachgereicht),
+    pruefung: z.pruefung ?? "offen",
+    pruefHinweis: z.pruef_hinweis ?? null,
   };
 }
 
@@ -227,6 +232,11 @@ export async function reicheAntragEin(daten: AntragDaten, dokumente: NeuesDokume
 
   const fehlgeschlagen: string[] = [];
   for (const d of dokumente) {
+    const kennung = await pruefeDateiVollstaendig(d.datei);
+    if (kennung) {
+      fehlgeschlagen.push(kennung);
+      continue;
+    }
     const pfad = `${antragId}/${crypto.randomUUID()}-${sichererDateiname(d.datei.name)}`;
     const hoch = await sb.storage.from(DOKUMENTE_BUCKET).upload(pfad, d.datei, {
       contentType: d.datei.type || "application/octet-stream",
@@ -236,15 +246,24 @@ export async function reicheAntragEin(daten: AntragDaten, dokumente: NeuesDokume
       fehlgeschlagen.push(d.datei.name);
       continue;
     }
-    const { error: metaFehler } = await sb.from("dokumente").insert({
-      antrag_id: antragId,
-      kategorie: d.kategorie,
-      dateiname: d.datei.name,
-      mime_type: d.datei.type || "application/octet-stream",
-      groesse: d.datei.size,
-      speicherpfad: pfad,
-    });
-    if (metaFehler) fehlgeschlagen.push(d.datei.name);
+    const { data: neu, error: metaFehler } = await sb
+      .from("dokumente")
+      .insert({
+        antrag_id: antragId,
+        kategorie: d.kategorie,
+        dateiname: d.datei.name,
+        mime_type: d.datei.type || "application/octet-stream",
+        groesse: d.datei.size,
+        speicherpfad: pfad,
+      })
+      .select("id")
+      .single();
+    if (metaFehler || !neu) {
+      fehlgeschlagen.push(d.datei.name);
+      continue;
+    }
+    const p = await lassePruefen("antrag", (neu as { id: string }).id);
+    if (!p.ok) fehlgeschlagen.push(`„${d.datei.name}“: ${p.grund}`);
   }
 
   const antrag = await ladeAntrag(antragId);
@@ -306,6 +325,11 @@ export async function reicheUnterlagenNach(
   const fehlgeschlagen: string[] = [];
   let hochgeladen = 0;
   for (const d of dokumente) {
+    const kennung = await pruefeDateiVollstaendig(d.datei);
+    if (kennung) {
+      fehlgeschlagen.push(kennung);
+      continue;
+    }
     const pfad = `${antragId}/${crypto.randomUUID()}-${sichererDateiname(d.datei.name)}`;
     const hoch = await sb.storage.from(DOKUMENTE_BUCKET).upload(pfad, d.datei, {
       contentType: d.datei.type || "application/octet-stream",
@@ -315,15 +339,24 @@ export async function reicheUnterlagenNach(
       fehlgeschlagen.push(d.datei.name);
       continue;
     }
-    const { error } = await sb.from("dokumente").insert({
-      antrag_id: antragId,
-      kategorie: d.kategorie,
-      dateiname: d.datei.name,
-      mime_type: d.datei.type || "application/octet-stream",
-      groesse: d.datei.size,
-      speicherpfad: pfad,
-    });
-    if (error) fehlgeschlagen.push(d.datei.name);
+    const { data: neu, error } = await sb
+      .from("dokumente")
+      .insert({
+        antrag_id: antragId,
+        kategorie: d.kategorie,
+        dateiname: d.datei.name,
+        mime_type: d.datei.type || "application/octet-stream",
+        groesse: d.datei.size,
+        speicherpfad: pfad,
+      })
+      .select("id")
+      .single();
+    if (error || !neu) {
+      fehlgeschlagen.push(d.datei.name);
+      continue;
+    }
+    const p = await lassePruefen("antrag", (neu as { id: string }).id);
+    if (!p.ok) fehlgeschlagen.push(`„${d.datei.name}“: ${p.grund}`);
     else hochgeladen++;
   }
   return { hochgeladen, fehlgeschlagen };

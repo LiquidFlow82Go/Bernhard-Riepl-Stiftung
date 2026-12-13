@@ -252,6 +252,9 @@ export interface InitiativDokument {
   hochgeladenAm: string;
   /** Nur bei Nachweisen der Bedürftigkeit: Art des Nachweises */
   nachweisArt?: string | null;
+  /** Sicherheitsprüfung auf dem Server (Sicherheitskonzept B11) */
+  pruefung?: "offen" | "geprueft";
+  pruefHinweis?: string | null;
 }
 
 export interface Person {

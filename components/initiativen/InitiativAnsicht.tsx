@@ -1,5 +1,6 @@
 "use client";
 
+import { PruefVermerk } from "../konto/Gemeinsam";
 import { useState, type ReactNode } from "react";
 import { formatBetrag, parseBetrag } from "@/lib/betrag";
 import { formatGroesse } from "@/lib/dokumente";
@@ -90,6 +91,7 @@ function Dokumente({ liste, kategorien }: { liste: InitiativDokument[]; kategori
             <span className="text-sm text-neutral-700">
               · {formatGroesse(d.groesse)} · {d.nachweisArt ? nachweisArtLabel(d.nachweisArt) : INITIATIV_DOK_LABEL[d.kategorie]}
             </span>
+            <PruefVermerk pruefung={d.pruefung} hinweis={d.pruefHinweis} />
           </span>
           <DokumentAktion d={d} />
         </li>

@@ -60,11 +60,27 @@ export function Zurueck({ href, children }: { href: string; children: React.Reac
   );
 }
 
+/** Ergebnis der Sicherheitsprüfung einer Datei (Sicherheitskonzept B11). */
+export function PruefVermerk({ pruefung, hinweis }: { pruefung?: "offen" | "geprueft"; hinweis?: string | null }) {
+  if (pruefung === "geprueft")
+    return (
+      <span className="ml-2 inline-flex items-center gap-1 align-middle text-xs text-wiese" title={hinweis ?? "Dateityp und Inhalt geprüft"}>
+        <span aria-hidden="true">✓</span> geprüft{hinweis ? ` – ${hinweis}` : ""}
+      </span>
+    );
+  return (
+    <span className="ml-2 inline-block align-middle rounded-pill border border-neutral-500 px-2.5 py-0.5 text-xs text-neutral-800">
+      noch nicht geprüft
+    </span>
+  );
+}
+
 /** Dokumente für die Ansicht, nachgereichte mit Datum gekennzeichnet. */
-export function ansichtDokumente(dokumente: Dokument[]) {
+export function ansichtDokumente(dokumente: Dokument[], mitPruefung = false) {
   return dokumente.map((d) => ({
     ...d,
     vermerk: d.nachgereicht ? `nachgereicht am ${datumDe(d.hochgeladenAm)}` : undefined,
+    pruefung: mitPruefung ? <PruefVermerk pruefung={d.pruefung} hinweis={d.pruefHinweis} /> : undefined,
     aktionen: <DokumentAktionen d={d} />,
   }));
 }

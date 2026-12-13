@@ -1,7 +1,8 @@
 "use client";
 
+import { pruefeDateiVollstaendig } from "@/lib/dateipruefung";
 import { useId, useRef, useState } from "react";
-import { ERLAUBTE_ENDUNGEN, formatGroesse, pruefeDatei } from "@/lib/dokumente";
+import { ERLAUBTE_ENDUNGEN, formatGroesse } from "@/lib/dokumente";
 import { DOKUMENT_LABEL, type DokumentKategorie } from "@/lib/types";
 import { useAntrag } from "./AntragKontext";
 
@@ -21,12 +22,12 @@ function UploadFeld({ k, hinweis }: { k: DokumentKategorie; hinweis: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
 
-  function hinzu(files: FileList | null) {
+  async function hinzu(files: FileList | null) {
     if (!files?.length) return;
     const neu: File[] = [];
     const fehler: string[] = [];
     for (const f of Array.from(files)) {
-      const p = pruefeDatei(f);
+      const p = await pruefeDateiVollstaendig(f);
       if (p) fehler.push(p);
       else if (!liste.some((x) => x.name === f.name && x.size === f.size)) neu.push(f);
     }
