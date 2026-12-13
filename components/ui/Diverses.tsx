@@ -4,19 +4,24 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { STATUS_LABEL, type AntragStatus } from "@/lib/types";
 
 /** Text mit [Platzhaltern] – diese werden sichtbar markiert. */
-const EMAIL = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+const LINK = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|https:\/\/[^\s,)]+[^\s,.)])/g;
 
-/** Text mit klickbaren E-Mail-Adressen (mailto:). */
+/** Text mit klickbaren E-Mail-Adressen (mailto:) und Web-Adressen (neuer Tab). */
 function MitEmailLinks({ text }: { text: string }) {
   return (
     <>
-      {text.split(EMAIL).map((t, i) =>
-        i % 2 === 1 ? (
+      {text.split(LINK).map((t, i) =>
+        i % 2 === 0 ? (
+          t
+        ) : t.startsWith("https://") ? (
+          <a key={i} href={t} target="_blank" rel="noopener" className="underline underline-offset-4 decoration-1 hover:decoration-2">
+            {t.replace(/^https:\/\//, "").replace(/\/$/, "")}
+            <span className="sr-only"> (öffnet in neuem Tab)</span>
+          </a>
+        ) : (
           <a key={i} href={`mailto:${t}`} className="underline underline-offset-4 decoration-1 hover:decoration-2">
             {t}
           </a>
-        ) : (
-          t
         ),
       )}
     </>

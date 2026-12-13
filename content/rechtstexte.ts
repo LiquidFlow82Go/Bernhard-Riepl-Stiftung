@@ -60,7 +60,7 @@ export const IMPRESSUM: Rechtstext = {
     },
     {
       titel: "Gestaltung und Umsetzung",
-      absaetze: ["[Name der Agentur bzw. Person]"],
+      absaetze: ["EIGENART-DIGITAL – https://eigenart-digital.com"],
     },
   ],
 };
