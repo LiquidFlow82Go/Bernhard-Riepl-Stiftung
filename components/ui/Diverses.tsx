@@ -4,6 +4,25 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { STATUS_LABEL, type AntragStatus } from "@/lib/types";
 
 /** Text mit [Platzhaltern] – diese werden sichtbar markiert. */
+const EMAIL = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+
+/** Text mit klickbaren E-Mail-Adressen (mailto:). */
+function MitEmailLinks({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(EMAIL).map((t, i) =>
+        i % 2 === 1 ? (
+          <a key={i} href={`mailto:${t}`} className="underline underline-offset-4 decoration-1 hover:decoration-2">
+            {t}
+          </a>
+        ) : (
+          t
+        ),
+      )}
+    </>
+  );
+}
+
 export function MitPlatzhaltern({ text }: { text: string }) {
   const teile = text.split(/(\[[^\]]+\])/g);
   return (
@@ -14,7 +33,9 @@ export function MitPlatzhaltern({ text }: { text: string }) {
             {t}
           </mark>
         ) : (
-          <span key={i} className="whitespace-pre-line">{t}</span>
+          <span key={i} className="whitespace-pre-line">
+            <MitEmailLinks text={t} />
+          </span>
         ),
       )}
     </>

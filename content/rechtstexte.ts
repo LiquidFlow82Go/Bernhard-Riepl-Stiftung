@@ -38,7 +38,7 @@ export const IMPRESSUM: Rechtstext = {
     },
     {
       titel: "Kontakt",
-      absaetze: ["Telefon: [Telefonnummer]\nE-Mail: [E-Mail-Adresse]"],
+      absaetze: ["Telefon: [Telefonnummer]\nE-Mail: info@bernhard-riepl-stiftung.de"],
     },
     {
       titel: "Stiftungsaufsicht",
@@ -74,7 +74,7 @@ export const DATENSCHUTZ: Rechtstext = {
     {
       titel: "1. Verantwortlicher",
       absaetze: [
-        "Bernhard Riepl Stiftung, Stadlbergstraße 56, 83714 Miesbach\nE-Mail: [E-Mail-Adresse], Telefon: [Telefonnummer]",
+        "Bernhard Riepl Stiftung, Stadlbergstraße 56, 83714 Miesbach\nE-Mail: info@bernhard-riepl-stiftung.de, Telefon: [Telefonnummer]",
         "Einen Datenschutzbeauftragten hat die Stiftung [nicht benannt / benannt: Name, Kontakt].",
       ],
     },
