@@ -4,7 +4,7 @@
  * und Löschen laufen über Server-Routen.
  */
 import { betrag as betragVon } from "./betrag";
-import { pruefeDatei } from "./dokumente";
+import { lassePruefen, pruefeDateiVollstaendig } from "./dateipruefung";
 import {
   partnerAnzeige,
   vervollstaendige,
@@ -53,6 +53,8 @@ interface Zeile {
     speicherpfad: string;
     hochgeladen_am: string;
     nachweis_art?: string | null;
+    pruefung?: "offen" | "geprueft";
+    pruef_hinweis?: string | null;
   }[];
   initiativ_status_verlauf?: {
     von_status: InitiativStatus | null;
@@ -79,6 +81,8 @@ function zuInitiative(z: Zeile): Initiative {
       speicherpfad: d.speicherpfad,
       hochgeladenAm: d.hochgeladen_am,
       nachweisArt: d.nachweis_art ?? null,
+      pruefung: d.pruefung ?? "offen",
+      pruefHinweis: d.pruef_hinweis ?? null,
     }))
     .sort((a, b) => a.hochgeladenAm.localeCompare(b.hochgeladenAm));
   return {
@@ -166,7 +170,7 @@ function sichererDateiname(n: string): string {
 
 /** Lädt eine Datei zur Initiative hoch (Pfad <Aktenzeichen>/<uuid>-<name>). */
 export async function ladeInitiativDateiHoch(i: Initiative, kategorie: InitiativDokKategorie, datei: File, nachweisArt?: string): Promise<void> {
-  const p = pruefeDatei(datei);
+  const p = await pruefeDateiVollstaendig(datei);
   if (p) throw new Error(p);
   const sb = supabase();
   const pfad = `${i.aktenzeichen}/${crypto.randomUUID()}-${sichererDateiname(datei.name)}`;
@@ -175,19 +179,25 @@ export async function ladeInitiativDateiHoch(i: Initiative, kategorie: Initiativ
     upsert: false,
   });
   if (hoch.error) throw new Error(`„${datei.name}“ konnte nicht hochgeladen werden.`);
-  const { error } = await sb.from("initiativ_dokumente").insert({
-    initiative_id: i.id,
-    kategorie,
-    dateiname: datei.name,
-    mime_type: datei.type || "application/octet-stream",
-    groesse: datei.size,
-    speicherpfad: pfad,
-    ...(nachweisArt ? { nachweis_art: nachweisArt } : {}),
-  });
-  if (error) {
+  const { data: neu, error } = await sb
+    .from("initiativ_dokumente")
+    .insert({
+      initiative_id: i.id,
+      kategorie,
+      dateiname: datei.name,
+      mime_type: datei.type || "application/octet-stream",
+      groesse: datei.size,
+      speicherpfad: pfad,
+      ...(nachweisArt ? { nachweis_art: nachweisArt } : {}),
+    })
+    .select("id")
+    .single();
+  if (error || !neu) {
     await sb.storage.from(INITIATIV_BUCKET).remove([pfad]);
     throw new Error(`„${datei.name}“ konnte nicht gespeichert werden.`);
   }
+  const pr = await lassePruefen("initiative", (neu as { id: string }).id);
+  if (!pr.ok) throw new Error(`„${datei.name}“ wurde abgelehnt: ${pr.grund}`);
 }
 
 /** Entfernt ein Dokument (nur im Entwurf, per RLS abgesichert). */

@@ -1,5 +1,6 @@
 "use client";
 
+import { lassePruefen } from "@/lib/dateipruefung";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ABSAGE_VORLAGEN, type AbsageVorlage } from "@/content/absageVorlagen";
@@ -28,9 +29,15 @@ export function RatDetail() {
   const [mailStand, setMailStand] = useState(0);
 
   useEffect(() => {
-    ladeAntrag(id).catch(() => null).then((a) => {
+    ladeAntrag(id).catch(() => null).then(async (a) => {
       setAntrag(a);
       if (a) setStatus(a.status);
+      // Noch ungeprüfte Dateien (z. B. aus der Zeit vor der Prüfung) jetzt prüfen lassen
+      const offen = a?.dokumente.filter((d) => d.pruefung !== "geprueft") ?? [];
+      if (!offen.length) return;
+      for (const d of offen) await lassePruefen("antrag", d.id);
+      const neu = await ladeAntrag(id).catch(() => null);
+      if (neu) setAntrag(neu);
     });
   }, [id]);
 
@@ -103,7 +110,7 @@ export function RatDetail() {
           <AntragAnsicht
             daten={antrag.daten}
             bewilligt={antrag.bewilligterBetrag}
-            dokumente={ansichtDokumente(antrag.dokumente)}
+            dokumente={ansichtDokumente(antrag.dokumente, true)}
           />
         </div>
 

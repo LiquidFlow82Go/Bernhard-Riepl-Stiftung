@@ -1,8 +1,9 @@
 "use client";
 
+import { pruefeDateiVollstaendig } from "@/lib/dateipruefung";
 import { useId, useRef, useState } from "react";
 import { ladeAntrag, reicheUnterlagenNach } from "@/lib/antraege";
-import { ERLAUBTE_ENDUNGEN, formatGroesse, pruefeDatei } from "@/lib/dokumente";
+import { ERLAUBTE_ENDUNGEN, formatGroesse } from "@/lib/dokumente";
 import { meldeNachreichung } from "@/lib/email";
 import { DOKUMENT_LABEL, type Antrag, type DokumentKategorie } from "@/lib/types";
 import { Button } from "../ui/Button";
@@ -28,12 +29,12 @@ export function Nachreichen({ antrag, onAktualisiert }: { antrag: Antrag; onAktu
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
 
-  function hinzu(files: FileList | null) {
+  async function hinzu(files: FileList | null) {
     if (!files?.length) return;
     const neu: File[] = [];
     const f: string[] = [];
     for (const d of Array.from(files)) {
-      const p = pruefeDatei(d);
+      const p = await pruefeDateiVollstaendig(d);
       if (p) f.push(p);
       else if (!dateien.some((x) => x.name === d.name && x.size === d.size)) neu.push(d);
     }

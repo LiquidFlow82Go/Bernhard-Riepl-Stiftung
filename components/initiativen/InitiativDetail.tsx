@@ -1,5 +1,6 @@
 "use client";
 
+import { lassePruefen } from "@/lib/dateipruefung";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -38,6 +39,13 @@ export function InitiativDetail() {
     const neu = await ladeInitiative(id).catch(() => null);
     setI(neu);
     if (neu) setZiel(neu.status);
+    // Noch ungeprüfte Dateien prüfen lassen (Sicherheitskonzept B11)
+    const offen = neu?.dokumente.filter((d) => d.pruefung !== "geprueft") ?? [];
+    if (offen.length) {
+      for (const d of offen) await lassePruefen("initiative", d.id);
+      const nachher = await ladeInitiative(id).catch(() => null);
+      if (nachher) setI(nachher);
+    }
   }
   useEffect(() => {
     laden();
