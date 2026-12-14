@@ -12,8 +12,6 @@ export const STIFTUNG = {
     strasse: "Stadlbergstraße 56",
     ort: "83714 Miesbach",
   },
-  // Telefon noch nicht geliefert – im Footer und Kontakt als Platzhalter sichtbar
-  telefon: "[Telefonnummer]",
   email: "info@bernhard-riepl-stiftung.de",
 };
 

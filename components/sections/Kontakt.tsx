@@ -32,10 +32,8 @@ export function Kontakt() {
               </address>
             </div>
             <div>
-              <h3 className="caps text-sm text-neutral-700 font-body font-normal mb-3">Telefon und E-Mail</h3>
+              <h3 className="caps text-sm text-neutral-700 font-body font-normal mb-3">E-Mail</h3>
               <p className="text-lg leading-relaxed text-neutral-800">
-                <MitPlatzhaltern text={STIFTUNG.telefon} />
-                <br />
                 <MitPlatzhaltern text={STIFTUNG.email} />
               </p>
             </div>
