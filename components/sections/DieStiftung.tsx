@@ -11,8 +11,8 @@ export function DieStiftung() {
             <figure>
               <div className="relative aspect-[4/5] overflow-hidden bg-neutral-300">
                 <Image
-                  src="/bilder/riepl-portrait.jpg"
-                  alt="Porträt von Bernhard Riepl in Trachtenjanker vor einem historischen Gebäude"
+                  src="/bilder/riepl-portrait-berge.jpg"
+                  alt="Porträt von Bernhard Riepl in Trachtenjanker vor einem Bergpanorama"
                   fill
                   sizes="(min-width: 1024px) 40vw, 100vw"
                   className="object-cover object-top"
